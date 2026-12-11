@@ -23,24 +23,24 @@ const MIN_AGE = 30;
 const MAX_AGE = 4000;
 const MIN_REAL_SOL = 3; // SOL of real reserve
 const MAX_REAL_SOL = 80;
-const MIN_INFLOW = 1.0; // SOL net inflow over WINDOW_SLOTS
-const MIN_BUYS = 5;
+const MIN_INFLOW = 1.5; // SOL net inflow over WINDOW_SLOTS
+const MIN_BUYS = 6;
 const MIN_BUYERS = 4;
 const MAX_BUYER_SHARE = 0.6;
-const MIN_UP = 0.08;
+const MIN_UP = 0.12;
 const MAX_UP = 1.5;
 const NEAR_HIGH = 0.97;
 const TRANCHE = SOL / 8n; // 0.125 SOL
 const MAX_TRANCHES = 4;
 const MAX_COIN_SOL = SOL / 2n; // 0.5 SOL per coin
 const MAX_EXPOSURE = (SOL * 24n) / 10n; // 2.4 SOL total
-const STOP = 0.86; // -14%
-const TRAIL_ARM = 1.1;
-const TRAIL_GIVEBACK = 0.88; // exit 12% below peak once armed
-const PARTIAL_AT = 1.5;
-const TIME_STOP = 1000; // slots
+const STOP = 0.88; // -12%
+const TRAIL_ARM = 1.08;
+const TRAIL_GIVEBACK = 0.9; // exit 10% below peak once armed
+const PARTIAL_AT = 1.4;
+const TIME_STOP = 800; // slots
 const STALE_STOP = 250; // slots without a trade while held
-const COOLDOWN = 300;
+const COOLDOWN = 500;
 const PROBE_SOL = SOL / 50n; // 0.02 SOL
 const MIN_BUY = SOL / 100n; // 0.01 SOL guardrail minimum
 const BUY_SLIPPAGE = 1200;
@@ -300,7 +300,7 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
 
     let newEntries = 0;
     for (const cand of candidates) {
-      if (newEntries >= 2) break;
+      if (newEntries >= 1) break;
       const existing = held.get(cand.mint);
       const pos = state.positions.get(cand.mint);
       if (sellingNow.has(cand.mint)) continue;
