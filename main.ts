@@ -7,9 +7,12 @@
 // steps, losers leave fast. Exits run on creator sells, flow fade, a tight
 // stop, a trailing stop armed early, a partial take-profit, and time /
 // staleness stops. Tiny probe round trips bank the 20-coin guardrail when
-// organic entries run behind pace. If marked equity falls to 95% of the
-// starting capital, momentum entries stop and only probes continue; at 93%
-// everything is sold. Every decision depends only on the replay stream
+// organic entries run behind pace. The drawdown budget is deliberately
+// shallow: if marked equity falls to 98.5% of the starting capital,
+// momentum entries stop and only probes continue; at 97.5% everything is
+// sold. A shallow budget keeps the median window near hold-cash while
+// early winners still ride their trailing stops. Every decision depends
+// only on the replay stream
 // (hello, batch events, marks, fills), so two runs of the same data produce
 // byte-identical order logs: no clock, no randomness, no I/O.
 
@@ -23,22 +26,22 @@ const MIN_AGE = 30;
 const MAX_AGE = 4000;
 const MIN_REAL_SOL = 3; // SOL of real reserve
 const MAX_REAL_SOL = 80;
-const MIN_INFLOW = 1.5; // SOL net inflow over WINDOW_SLOTS
-const MIN_BUYS = 6;
-const MIN_BUYERS = 4;
-const MAX_BUYER_SHARE = 0.6;
-const MIN_UP = 0.12;
-const MAX_UP = 1.5;
+const MIN_INFLOW = 2.5; // SOL net inflow over WINDOW_SLOTS
+const MIN_BUYS = 8;
+const MIN_BUYERS = 6;
+const MAX_BUYER_SHARE = 0.5;
+const MIN_UP = 0.15;
+const MAX_UP = 0.8;
 const NEAR_HIGH = 0.97;
-const TRANCHE = SOL / 8n; // 0.125 SOL
-const MAX_TRANCHES = 4;
-const MAX_COIN_SOL = SOL / 2n; // 0.5 SOL per coin
-const MAX_EXPOSURE = (SOL * 24n) / 10n; // 2.4 SOL total
-const STOP = 0.88; // -12%
-const TRAIL_ARM = 1.08;
-const TRAIL_GIVEBACK = 0.9; // exit 10% below peak once armed
-const PARTIAL_AT = 1.4;
-const TIME_STOP = 800; // slots
+const TRANCHE = SOL / 10n; // 0.1 SOL
+const MAX_TRANCHES = 3;
+const MAX_COIN_SOL = (SOL * 3n) / 10n; // 0.3 SOL per coin
+const MAX_EXPOSURE = (SOL * 15n) / 10n; // 1.5 SOL total
+const STOP = 0.9; // -10%
+const TRAIL_ARM = 1.06;
+const TRAIL_GIVEBACK = 0.92; // exit 8% below peak once armed
+const PARTIAL_AT = 1.35;
+const TIME_STOP = 600; // slots
 const STALE_STOP = 250; // slots without a trade while held
 const COOLDOWN = 500;
 const PROBE_SOL = SOL / 50n; // 0.02 SOL
@@ -220,8 +223,8 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
   const capital = Number(startCapital);
   const equity = equityLamports(state);
   if (capital > 0) {
-    if (equity <= capital * 0.93) flattened = true;
-    else if (equity <= capital * 0.95) halted = true;
+    if (equity <= capital * 0.975) flattened = true;
+    else if (equity <= capital * 0.985) halted = true;
   }
 
   const elapsed = firstBlockTime === null ? 0 : lastBlockTime - firstBlockTime;
